@@ -8,7 +8,7 @@ import { q, one, pool } from './db.js';
 // 1. ตั้งค่าข้อมูลเริ่มต้น
 // ==========================================
 
-const seedPassword = process.env.SEED_PASSWORD || 'Ketum@1234';
+const seedPassword = process.env.SEED_PASSWORD;
 
 const hashedPassword = bcrypt.hashSync(seedPassword, 10);
 
@@ -370,7 +370,7 @@ console.log(
 
 console.log(sampleAccounts.join('\n'));
 
-console.log('Password:', seedPassword);
+
 
 
 // ==========================================
