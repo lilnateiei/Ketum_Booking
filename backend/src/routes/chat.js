@@ -119,7 +119,7 @@ r.post('/conversations/:id/read', h(async (req, res) => {
 }));
 
 // ---------- เปลี่ยนแพทย์ผู้ดูแลการสนทนา ----------
-r.patch('/conversations/:id/doctor', h(async (req, res) => {
+r.patch('/conversations/:id/doctor', allow('doctor', 'staff', 'admin'), h(async (req, res) => {
   const conv = await access(req, +req.params.id);
   const { doctor_id } = z.object({ doctor_id: z.number().int() }).parse(req.body);
   const doctor = await one('SELECT id,user_id,display_name FROM doctors WHERE id=? AND is_active=1', [doctor_id]);

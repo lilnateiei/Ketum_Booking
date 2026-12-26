@@ -1,0 +1,600 @@
+<!DOCTYPE html><html lang="th"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ผู้ใช้และสิทธิ์ (ผู้ดูแลระบบ) — โรงพยาบาลเกตุม</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#00523C',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1B6B52',
+        'light-on-primary-container': '#9DE9C9',
+        'light-secondary': '#496458',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C8E7D7',
+        'light-on-secondary-container': '#4D685C',
+        'light-tertiary': '#73342E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#904B44',
+        'light-on-tertiary-container': '#FFCEC8',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7FAF6',
+        'light-on-background': '#181C1A',
+        'light-surface': '#F7FAF6',
+        'light-surface-dim': '#D8DBD7',
+        'light-surface-bright': '#F7FAF6',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F0',
+        'light-surface-container': '#ECEFEB',
+        'light-surface-container-high': '#E6E9E5',
+        'light-surface-container-highest': '#E0E3DF',
+        'light-on-surface': '#181C1A',
+        'light-surface-variant': '#DAE5DE',
+        'light-on-surface-variant': '#3F4944',
+        'light-outline': '#6F7974',
+        'light-outline-variant': '#BEC9C2',
+        'light-inverse-surface': '#2D312F',
+        'light-inverse-on-surface': '#EEF2EE',
+        'light-inverse-primary': '#8AD5B7',
+        'dark-primary': '#8AD5B7',
+        'dark-on-primary': '#003828',
+        'dark-primary-container': '#1B6B52',
+        'dark-on-primary-container': '#9DE9C9',
+        'dark-secondary': '#AFCDBE',
+        'dark-on-secondary': '#1B352B',
+        'dark-secondary-container': '#314C41',
+        'dark-on-secondary-container': '#9EBCAD',
+        'dark-tertiary': '#FFB4AB',
+        'dark-on-tertiary': '#561E1A',
+        'dark-tertiary-container': '#904B44',
+        'dark-on-tertiary-container': '#FFCEC8',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101412',
+        'dark-on-background': '#E0E3DF',
+        'dark-surface': '#101412',
+        'dark-surface-dim': '#101412',
+        'dark-surface-bright': '#363A38',
+        'dark-surface-container-lowest': '#0B0F0D',
+        'dark-surface-container-low': '#181C1A',
+        'dark-surface-container': '#1C201E',
+        'dark-surface-container-high': '#272B29',
+        'dark-surface-container-highest': '#323633',
+        'dark-on-surface': '#E0E3DF',
+        'dark-surface-variant': '#3F4944',
+        'dark-on-surface-variant': '#BEC9C2',
+        'dark-outline': '#89938D',
+        'dark-outline-variant': '#3F4944',
+        'dark-inverse-surface': '#E0E3DF',
+        'dark-inverse-on-surface': '#2D312F',
+        'dark-inverse-primary': '#1A6B52',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"IBM Plex Sans Thai"', 'sans-serif'],
+        'headline': ['"IBM Plex Sans Thai"', 'sans-serif'],
+        'title': ['"IBM Plex Sans Thai"', 'sans-serif'],
+        'body': ['"IBM Plex Sans Thai"', 'sans-serif'],
+        'label': ['"IBM Plex Sans Thai"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-lg': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Mobile & Tablet Header (< lg) -->
+    <header class="lg:hidden sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="flex items-center justify-between px-gutter-md py-gutter-sm gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <div class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">local_hospital</span>
+          </div>
+          <div class="min-w-0">
+            <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface leading-tight">โรงพยาบาลเกตุม</p>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">ระบบผู้ดูแลระบบ · แผนไทยและแผนจีน</p>
+          </div>
+        </div>
+
+        <button id="mobile-menu-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="เปิดเมนูนำทาง" aria-expanded="false" aria-controls="mobile-nav-drawer" class="inline-flex items-center justify-center w-10 h-10 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change shrink-0">
+          <span id="mobile-menu-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">menu</span>
+        </button>
+      </div>
+
+      <nav id="mobile-nav-drawer" aria-label="เมนูหลักมือถือ" hidden class="border-t border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <a href="#staff-backoffice" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-secondary-container text-light-on-secondary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">จัดการหลังบ้าน</span>
+          </a>
+          <a href="#staff-chat" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">chat_bubble_outline</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">แชท</span>
+          </a>
+          <a href="#staff-notifications" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">แจ้งเตือน</span>
+          </a>
+          <a href="#knowledge" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu_book</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">ความรู้สุขภาพ</span>
+          </a>
+          <a href="#account" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">บัญชีของฉัน</span>
+          </a>
+        </div>
+        <div class="mt-gutter-md pt-gutter-md border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+          <div>
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">ผู้ดูแลระบบ</p>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">ผู้ดูแลระบบ</p>
+          </div>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">ออกจากระบบ</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Desktop Sidebar Navigation (>= lg) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-light-surface-container-lowest border-r border-light-outline-variant min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="p-gutter-lg border-b border-light-outline-variant">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-10 h-10 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">local_hospital</span>
+          </div>
+          <div class="min-w-0">
+            <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">โรงพยาบาลเกตุม</p>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">ระบบผู้ดูแลระบบคลินิก</p>
+          </div>
+        </div>
+      </div>
+
+      <nav aria-label="เมนูหลัก" class="flex-1 p-gutter-md flex flex-col gap-gutter-xs">
+        <a href="#staff-backoffice" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-secondary-container text-light-on-secondary-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">dashboard</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">จัดการหลังบ้าน</span>
+        </a>
+        <a href="#staff-chat" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">chat_bubble_outline</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">แชท</span>
+        </a>
+        <a href="#staff-notifications" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">แจ้งเตือน</span>
+        </a>
+        <a href="#knowledge" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu_book</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">ความรู้สุขภาพ</span>
+        </a>
+        <a href="#account" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">person</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">บัญชีของฉัน</span>
+        </a>
+      </nav>
+
+      <div class="p-gutter-md border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm px-gutter-xs">
+          <div class="w-9 h-9 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">admin_panel_settings</span>
+          </div>
+          <div class="min-w-0">
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface truncate">ผู้ดูแลระบบ</p>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">ผู้ดูแลระบบ</p>
+          </div>
+        </div>
+        <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg">ออกจากระบบ</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Clinical Workspace -->
+    <main class="flex-1 min-w-0">
+      <div class="max-w-5xl mx-auto px-gutter-md py-gutter-lg md:px-gutter-xl md:py-gutter-xl flex flex-col gap-gutter-lg">
+
+        <!-- Page Header + Backoffice Sub-tabs -->
+        <header class="flex flex-col gap-gutter-md pb-gutter-lg border-b border-light-outline-variant">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">จัดการหลังบ้าน</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              กำหนดสิทธิ์การเข้าถึงระบบตามประเภทบัญชี เพิ่มบัญชีใหม่ และจัดการสถานะผู้ใช้ทั้งหมด
+            </p>
+          </div>
+
+          <!-- COMPONENT: tabs-horizontal -->
+          <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+            <div role="tablist" aria-label="หมวดจัดการหลังบ้าน" class="flex flex-wrap items-center gap-gutter-sm">
+              <button role="tab" aria-selected="false" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">สรุปและรายงาน</span>
+              </button>
+              <button role="tab" aria-selected="false" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">คิวหน้างาน</span>
+              </button>
+              <button role="tab" aria-selected="false" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">รายการจอง</span>
+              </button>
+              <button role="tab" aria-selected="false" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">บทความและข่าวสาร</span>
+              </button>
+              <button role="tab" aria-selected="false" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">แพทย์และตารางเวลา</span>
+              </button>
+              <button role="tab" aria-selected="true" class="px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">ผู้ใช้และสิทธิ์</span>
+              </button>
+              <button role="tab" aria-selected="false" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container-low font-label text-label-lg transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">ตั้งค่าระบบ</span>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Card 1: Role Permissions Matrix -->
+        <section aria-labelledby="permissions-heading" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 id="permissions-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+            สิทธิ์การเข้าถึงระบบ (ตามประเภทบัญชี)
+          </h2>
+
+          <div class="overflow-x-auto border border-light-outline-variant rounded">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <th data-design-text-token="label-sm" class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant">สิทธิ์</th>
+                  <th data-design-text-token="label-sm" class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant text-center">ผู้ใช้บริการ</th>
+                  <th data-design-text-token="label-sm" class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant text-center">แพทย์</th>
+                  <th data-design-text-token="label-sm" class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant text-center">เจ้าหน้าที่</th>
+                  <th data-design-text-token="label-sm" class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant text-center">ผู้ดูแลระบบ</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant">
+                <tr>
+                  <td class="px-gutter-md py-gutter-sm">
+                    <div class="flex flex-col">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">จัดการรายการจองและสถานะคิว</span>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">appointment.manage</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-center">
+                    <input type="checkbox" aria-label="ผู้ใช้บริการ: จัดการรายการจองและสถานะคิว" class="w-4 h-4 rounded border-light-outline text-light-primary focus:ring-light-primary">
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-center">
+                    <input type="checkbox" aria-label="แพทย์: จัดการรายการจองและสถานะคิว" class="w-4 h-4 rounded border-light-outline text-light-primary focus:ring-light-primary">
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-center">
+                    <input type="checkbox" checked aria-label="เจ้าหน้าที่: จัดการรายการจองและสถานะคิว" class="w-4 h-4 rounded border-light-outline text-light-primary focus:ring-light-primary">
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-center">
+                    <input type="checkbox" checked disabled aria-label="ผู้ดูแลระบบ: จัดการรายการจองและสถานะคิว" class="w-4 h-4 rounded border-light-outline-variant text-light-on-surface-variant">
+                  </td>
+                </tr>
+
+                <tr class="bg-light-surface-container-low">
+                  <td class="px-gutter-md py-gutter-sm">
+                    <div class="flex flex-col">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">เรียกคิวและดูคิวหน้างาน</span>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">queue.manage</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-center">
+                    <input type="checkbox" aria-label="ผู้ใช้บริการ: เรียกคิวและดูคิวหน้างาน" class="w-4 h-4 rounded border-light-outline text-light-primary focus:ring-light-primary">
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-center">
+                    <input type="checkbox" checked aria-label="แพทย์: เรียกคิวและดูคิวหน้างาน" class="w-4 h-4 rounded border-light-outline text-light-primary focus:ring-light-primary">
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-center">
+                    <input type="checkbox" checked aria-label="เจ้าหน้าที่: เรียกคิวและดูคิวหน้างาน" class="w-4 h-4 rounded border-light-outline text-light-primary focus:ring-light-primary">
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-center">
+                    <input type="checkbox" checked disabled aria-label="ผู้ดูแลระบบ: เรียกคิวและดูคิวหน้างาน" class="w-4 h-4 rounded border-light-outline-variant text-light-on-surface-variant">
+                  </td>
+                </tr>
+
+                <tr>
+                  <td class="px-gutter-md py-gutter-sm">
+                    <div class="flex flex-col">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">ดูสถิติและรายงาน</span>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">report.view</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-center">
+                    <input type="checkbox" aria-label="ผู้ใช้บริการ: ดูสถิติและรายงาน" class="w-4 h-4 rounded border-light-outline text-light-primary focus:ring-light-primary">
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-center">
+                    <input type="checkbox" aria-label="แพทย์: ดูสถิติและรายงาน" class="w-4 h-4 rounded border-light-outline text-light-primary focus:ring-light-primary">
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-center">
+                    <input type="checkbox" checked aria-label="เจ้าหน้าที่: ดูสถิติและรายงาน" class="w-4 h-4 rounded border-light-outline text-light-primary focus:ring-light-primary">
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-center">
+                    <input type="checkbox" checked disabled aria-label="ผู้ดูแลระบบ: ดูสถิติและรายงาน" class="w-4 h-4 rounded border-light-outline-variant text-light-on-surface-variant">
+                  </td>
+                </tr>
+
+                <tr class="bg-light-surface-container-low">
+                  <td class="px-gutter-md py-gutter-sm">
+                    <div class="flex flex-col">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">จัดการบทความและข่าวสาร</span>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">article.manage</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-center">
+                    <input type="checkbox" aria-label="ผู้ใช้บริการ: จัดการบทความและข่าวสาร" class="w-4 h-4 rounded border-light-outline text-light-primary focus:ring-light-primary">
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-center">
+                    <input type="checkbox" aria-label="แพทย์: จัดการบทความและข่าวสาร" class="w-4 h-4 rounded border-light-outline text-light-primary focus:ring-light-primary">
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-center">
+                    <input type="checkbox" checked aria-label="เจ้าหน้าที่: จัดการบทความและข่าวสาร" class="w-4 h-4 rounded border-light-outline text-light-primary focus:ring-light-primary">
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-center">
+                    <input type="checkbox" checked disabled aria-label="ผู้ดูแลระบบ: จัดการบทความและข่าวสาร" class="w-4 h-4 rounded border-light-outline-variant text-light-on-surface-variant">
+                  </td>
+                </tr>
+
+                <tr>
+                  <td class="px-gutter-md py-gutter-sm">
+                    <div class="flex flex-col">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">เข้าถึงห้องแชททั้งหมด</span>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">chat.manage</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-center">
+                    <input type="checkbox" aria-label="ผู้ใช้บริการ: เข้าถึงห้องแชททั้งหมด" class="w-4 h-4 rounded border-light-outline text-light-primary focus:ring-light-primary">
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-center">
+                    <input type="checkbox" aria-label="แพทย์: เข้าถึงห้องแชททั้งหมด" class="w-4 h-4 rounded border-light-outline text-light-primary focus:ring-light-primary">
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-center">
+                    <input type="checkbox" checked aria-label="เจ้าหน้าที่: เข้าถึงห้องแชททั้งหมด" class="w-4 h-4 rounded border-light-outline text-light-primary focus:ring-light-primary">
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-center">
+                    <input type="checkbox" checked disabled aria-label="ผู้ดูแลระบบ: เข้าถึงห้องแชททั้งหมด" class="w-4 h-4 rounded border-light-outline-variant text-light-on-surface-variant">
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-pretty">
+            ผู้ดูแลระบบมีสิทธิ์ทุกอย่างเสมอ การเปลี่ยนสิทธิ์มีผลภายใน 30 วินาที
+          </p>
+        </section>
+
+        <!-- Card 2: Add Account -->
+        <section aria-labelledby="add-account-heading" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 id="add-account-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+            เพิ่มบัญชี
+          </h2>
+
+          <form class="flex flex-col gap-gutter-md">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="new-account-name" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">ชื่อ-นามสกุล</label>
+                <input id="new-account-name" type="text" placeholder="ชื่อ-นามสกุล" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:ring-2 focus:ring-light-primary focus:border-light-primary">
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="new-account-email" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">อีเมล</label>
+                <input id="new-account-email" type="email" placeholder="อีเมล" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:ring-2 focus:ring-light-primary focus:border-light-primary">
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="new-account-password" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">รหัสผ่าน</label>
+                <input id="new-account-password" type="password" placeholder="รหัสผ่าน (8 ตัวขึ้นไป)" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:ring-2 focus:ring-light-primary focus:border-light-primary">
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="new-account-role" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">ประเภทบัญชี</label>
+                <select id="new-account-role" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary focus:border-light-primary">
+                  <option value="เจ้าหน้าที่" selected>เจ้าหน้าที่</option>
+                  <option value="แพทย์">แพทย์</option>
+                  <option value="ผู้ใช้บริการ">ผู้ใช้บริการ</option>
+                  <option value="ผู้ดูแลระบบ">ผู้ดูแลระบบ</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">เพิ่มบัญชี</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Card 3: All Users and Accounts -->
+        <section aria-labelledby="all-users-heading" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 id="all-users-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+            ผู้ใช้บริการและบัญชีทั้งหมด
+          </h2>
+
+          <div class="flex flex-col sm:flex-row gap-gutter-sm">
+            <input id="account-search-input" type="search" placeholder="ค้นหาชื่อ/อีเมล" aria-label="ค้นหาชื่อหรืออีเมล" class="flex-1 px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:ring-2 focus:ring-light-primary focus:border-light-primary">
+            <button id="account-search-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change shrink-0">
+              <span data-design-text-token="label-lg">ค้นหา</span>
+            </button>
+          </div>
+
+          <div class="overflow-x-auto border border-light-outline-variant rounded">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <th data-design-text-token="label-sm" class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant">ชื่อ</th>
+                  <th data-design-text-token="label-sm" class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant">อีเมล</th>
+                  <th data-design-text-token="label-sm" class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant">ประเภท</th>
+                  <th data-design-text-token="label-sm" class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant">สถานะ</th>
+                </tr>
+              </thead>
+              <tbody id="accounts-table-body" class="divide-y divide-light-outline-variant">
+                <tr data-search="natawat nklinprawat@gmail.com">
+                  <td data-design-text-token="body-md" class="px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface">natawat</td>
+                  <td data-design-text-token="mono-sm" class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant">nklinprawat@gmail.com</td>
+                  <td class="px-gutter-md py-gutter-sm">
+                    <select aria-label="ประเภทบัญชี natawat" class="w-full min-w-[140px] px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary">
+                      <option selected>ผู้ใช้บริการ</option>
+                      <option>แพทย์</option>
+                      <option>เจ้าหน้าที่</option>
+                      <option>ผู้ดูแลระบบ</option>
+                    </select>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm">
+                    <select aria-label="สถานะ natawat" class="w-full min-w-[120px] px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary">
+                      <option selected>ใช้งาน</option>
+                      <option>ระงับชั่วคราว</option>
+                    </select>
+                  </td>
+                </tr>
+
+                <tr data-search="หมอเฉิน อี้หลิน doctor.cn2@ketum.local">
+                  <td data-design-text-token="body-md" class="px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface">หมอเฉิน อี้หลิน</td>
+                  <td data-design-text-token="mono-sm" class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant">doctor.cn2@ketum.local</td>
+                  <td class="px-gutter-md py-gutter-sm">
+                    <select aria-label="ประเภทบัญชี หมอเฉิน อี้หลิน" class="w-full min-w-[140px] px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary">
+                      <option>ผู้ใช้บริการ</option>
+                      <option selected>แพทย์</option>
+                      <option>เจ้าหน้าที่</option>
+                      <option>ผู้ดูแลระบบ</option>
+                    </select>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm">
+                    <select aria-label="สถานะ หมอเฉิน อี้หลิน" class="w-full min-w-[120px] px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary">
+                      <option selected>ใช้งาน</option>
+                      <option>ระงับชั่วคราว</option>
+                    </select>
+                  </td>
+                </tr>
+
+                <tr data-search="เจ้าหน้าที่ใจเย็น staff@ketum.local">
+                  <td data-design-text-token="body-md" class="px-gutter-md py-gutter-sm font-body text-body-md text-light-on-surface">เจ้าหน้าที่ใจเย็น</td>
+                  <td data-design-text-token="mono-sm" class="px-gutter-md py-gutter-sm font-mono text-mono-sm text-light-on-surface-variant">staff@ketum.local</td>
+                  <td class="px-gutter-md py-gutter-sm">
+                    <select aria-label="ประเภทบัญชี เจ้าหน้าที่ใจเย็น" class="w-full min-w-[140px] px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary">
+                      <option>ผู้ใช้บริการ</option>
+                      <option>แพทย์</option>
+                      <option selected>เจ้าหน้าที่</option>
+                      <option>ผู้ดูแลระบบ</option>
+                    </select>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm">
+                    <select aria-label="สถานะ เจ้าหน้าที่ใจเย็น" class="w-full min-w-[120px] px-gutter-sm py-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-lowest font-body text-body-sm text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary">
+                      <option selected>ใช้งาน</option>
+                      <option>ระงับชั่วคราว</option>
+                    </select>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const toggle = document.getElementById('mobile-menu-toggle');
+      const drawer = document.getElementById('mobile-nav-drawer');
+      const icon = document.getElementById('mobile-menu-icon');
+      if (toggle && drawer && icon) {
+        toggle.addEventListener('click', function () {
+          const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+          toggle.setAttribute('aria-expanded', String(!isOpen));
+          drawer.hidden = isOpen;
+          icon.textContent = isOpen ? 'menu' : 'close';
+        });
+      }
+
+      const searchInput = document.getElementById('account-search-input');
+      const searchBtn = document.getElementById('account-search-btn');
+      const rows = document.querySelectorAll('#accounts-table-body tr');
+
+      function filterAccounts() {
+        const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        rows.forEach(function (row) {
+          const text = (row.dataset.search || '').toLowerCase();
+          row.hidden = q.length > 0 && !text.includes(q);
+        });
+      }
+
+      if (searchBtn) searchBtn.addEventListener('click', filterAccounts);
+      if (searchInput) searchInput.addEventListener('input', filterAccounts);
+    })();
+  </script>
+
+
+</body></html>

@@ -3,6 +3,7 @@ import Badge from '@/components/ui/Badge.vue';
 import Button from '@/components/ui/Button.vue';
 import Card from '@/components/ui/Card.vue';
 import Input from '@/components/ui/Input.vue';
+import AppIcon from '@/components/ui/AppIcon.vue';
 import { ref, reactive, onMounted } from 'vue';
 import { api, err, download } from '../../api';
 import { ST, today } from '../../labels';
@@ -17,7 +18,7 @@ onMounted(async () => { depts.value = (await api.get('/departments')).data; try 
   <Card><h2>รายงานการจอง การยกเลิก และผู้ไม่มาตามนัด</h2>
     <div class="row"><div><label>ตั้งแต่</label><Input type="date" v-model="f.from" /></div><div><label>ถึง</label><Input type="date" v-model="f.to" /></div>
       <div><label>แผนก</label><select v-model="f.department_id"><option value="">ทั้งหมด</option><option v-for="d in depts" :key="d.id" :value="d.id">{{ d.name_th }}</option></select></div>
-      <Button variant="default"  style="align-self:flex-end" @click="load">ดูรายงาน</Button><Button style="align-self:flex-end" @click="exp('xlsx')">ส่งออก Excel</Button><Button style="align-self:flex-end" @click="exp('pdf')">ส่งออก PDF</Button></div>
+      <Button variant="default" style="align-self:flex-end" @click="load"><AppIcon name="search" :size="15" />ดูรายงาน</Button><Button style="align-self:flex-end" @click="exp('xlsx')"><AppIcon name="download" :size="15" />ส่งออก Excel</Button><Button style="align-self:flex-end" @click="exp('pdf')"><AppIcon name="download" :size="15" />ส่งออก PDF</Button></div>
     <p class="err" v-if="msg">{{ msg }}</p>
     <template v-if="rep"><h3>ตามสถานะ</h3><div class="row"><Badge  v-for="s in rep.by_status" :key="s.status" :class="s.status">{{ ST[s.status] }}: {{ s.c }}</Badge></div>
       <h3>ตามแผนก</h3><table><tr><th>แผนก</th><th>ทั้งหมด</th><th>ยกเลิก</th><th>ไม่มาตามนัด</th></tr><tr v-for="d in rep.by_department" :key="d.name"><td>{{ d.name }}</td><td>{{ d.total }}</td><td>{{ d.cancelled }}</td><td>{{ d.no_show }}</td></tr></table>

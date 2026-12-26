@@ -2,13 +2,16 @@
 import Badge from '@/components/ui/Badge.vue';
 import Button from '@/components/ui/Button.vue';
 import Card from '@/components/ui/Card.vue';
-import { ref, onMounted, onUnmounted } from 'vue';
+import AppIcon from '@/components/ui/AppIcon.vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { api, err } from '../api';
 import { getSocket } from '../socket';
 import { ST, fd, ft, today } from '../labels';
 const router = useRouter(), list = ref([]), track = ref({}), msg = ref('');
 const live = ['confirmed', 'checked_in', 'in_service'];
+const upcoming = computed(() => list.value.filter(a => live.includes(a.status)));
+const history = computed(() => list.value.filter(a => !live.includes(a.status)));
 async function loadTrack(a) {
   try { track.value[a.id] = (await api.get(`/appointments/${a.id}/track`)).data; } catch { /* ignore */ }
   getSocket()?.emit('queue:watch', { date: a.appointment_date, department_id: a.department_id });
@@ -20,19 +23,24 @@ onUnmounted(() => { getSocket()?.off('queue:update', load); getSocket()?.off('no
 </script>
 <template>
   <p class="err" v-if="msg">{{ msg }}</p>
-  <Card  v-if="!list.length"><h2>ยังไม่มีประวัติการจอง</h2><router-link class="btn" to="/book">จองคิว</router-link></Card>
-  <Card  v-for="a in list" :key="a.id">
-    <div class="row sp"><div><span class="big">{{ a.queue_label }}</span>
-      <div class="mu">{{ fd(a.appointment_date) }} เวลา {{ ft(a.start_time) }} · {{ a.doctor_name }} ({{ a.department_name }})</div></div>
-      <Badge  :class="a.status">{{ ST[a.status] }}</Badge></div>
-    <div v-if="live.includes(a.status)" style="margin-top:10px">
-      <div v-if="a.appointment_date===today() && track[a.id]" class="row" style="gap:24px">
-        <div><div class="mu">คิวปัจจุบัน</div><b style="font-size:1.4rem">{{ track[a.id].current_queue }}</b></div>
-        <div><div class="mu">คิวก่อนหน้า</div><b style="font-size:1.4rem">{{ track[a.id].ahead }} คิว</b></div>
-        <div><div class="mu">รอโดยประมาณ</div><b style="font-size:1.4rem">{{ track[a.id].wait_minutes }} นาที</b></div>
-        <span class="mu online"><span class="dot"></span> อัปเดตแบบเรียลไทม์</span></div>
-      <p class="mu" v-else>ยังไม่ถึงวันนัด ระบบจะแสดงคิวปัจจุบันและเวลารอในวันที่นัด</p>
-      <div class="row" v-if="a.status==='confirmed'"><Button @click="router.push({path:'/book',query:{reschedule:a.id}})">เลื่อนคิว</Button><Button variant="destructive"  @click="cancel(a)">ยกเลิกคิว</Button></div>
-    </div>
-  </Card>
+  <Card v-if="!list.length" class="empty-queue"><span class="empty-icon"><AppIcon name="ticket" :size="20" /></span><h2>ยังไม่มีประวัติการจอง</h2><p class="mu">เลือกวันและเวลาที่สะดวกเพื่อจองคิวเข้ารับบริการ</p><router-link class="btn" to="/book"><AppIcon name="calendarPlus" :size="16" />จองคิวใหม่</router-link></Card>
+  <section class="queue-section" v-if="upcoming.length">
+    <div class="section-title-row"><h2>นัดหมายที่กำลังจะมาถึง</h2><span class="mu">{{ upcoming.length }} รายการ</span></div>
+    <article class="queue-card" v-for="a in upcoming" :key="a.id">
+      <div class="queue-card-main">
+        <div class="queue-number-box"><small>รหัสคิว</small><b>{{ a.queue_label }}</b></div>
+        <div class="queue-clinic"><div class="queue-clinic-title"><b>{{ a.department_name }}</b><Badge :class="a.status">{{ ST[a.status] }}</Badge></div><p>{{ a.doctor_name }}</p></div>
+        <div class="queue-date"><b>{{ fd(a.appointment_date) }}</b><span>{{ ft(a.start_time) }} น.</span></div>
+      </div>
+      <div class="queue-live" v-if="a.appointment_date === today() && track[a.id]">
+        <div><small>คิวปัจจุบัน</small><b>{{ track[a.id].current_queue || '—' }}</b></div><div><small>คิวก่อนหน้า</small><b>{{ track[a.id].ahead }} คิว</b></div><div><small>รอโดยประมาณ</small><b>{{ track[a.id].wait_minutes }} นาที</b></div><span class="live-indicator"><span class="dot"></span> อัปเดตแบบเรียลไทม์</span>
+      </div>
+      <p class="queue-note" v-else><AppIcon name="clipboard" :size="15" /> ระบบจะแสดงคิวปัจจุบันและเวลารอในวันที่นัดหมาย</p>
+      <div class="queue-actions" v-if="a.status === 'confirmed'"><Button @click="router.push({path:'/book',query:{reschedule:a.id}})"><AppIcon name="calendarPlus" :size="15" />เลื่อนคิว</Button><Button variant="destructive" @click="cancel(a)"><AppIcon name="x" :size="15" />ยกเลิกคิว</Button></div>
+    </article>
+  </section>
+  <section class="queue-section" v-if="history.length">
+    <div class="section-title-row"><h2>ประวัติย้อนหลัง</h2><span class="mu">{{ history.length }} รายการ</span></div>
+    <article class="queue-history-row" v-for="a in history" :key="a.id"><div class="queue-history-label">{{ a.queue_label }}</div><div class="queue-history-copy"><b>{{ a.department_name }}</b><span>{{ fd(a.appointment_date) }} · {{ ft(a.start_time) }} น. · {{ a.doctor_name }}</span></div><Badge :class="a.status">{{ ST[a.status] }}</Badge></article>
+  </section>
 </template>

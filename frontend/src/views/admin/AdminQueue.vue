@@ -2,6 +2,7 @@
 import Badge from '@/components/ui/Badge.vue';
 import Button from '@/components/ui/Button.vue';
 import Card from '@/components/ui/Card.vue';
+import AppIcon from '@/components/ui/AppIcon.vue';
 import { ref, onMounted, onUnmounted, watch } from 'vue';
 import { api, err } from '../../api';
 import { getSocket } from '../../socket';
@@ -16,7 +17,7 @@ onUnmounted(() => getSocket()?.off('queue:update', load)); watch(dept, load);
 </script>
 <template>
   <Card><div class="row sp"><h2 style="margin:0">คิววันนี้</h2><div class="row"><select style="width:auto" v-model="dept"><option v-for="d in depts" :key="d.id" :value="d.id">{{ d.name_th }}</option></select>
-    <Button variant="default"  @click="next">เรียกคิวถัดไป</Button></div></div>
+    <Button variant="default" @click="next"><AppIcon name="megaphone" :size="16" />เรียกคิวถัดไป</Button></div></div>
     <p class="err" v-if="msg">{{ msg }}</p><p class="mu" v-if="!rows.length">วันนี้ยังไม่มีคิวในแผนกนี้</p>
     <div class="tbl"><table v-if="rows.length"><tr><th>คิว</th><th>เวลา</th><th>ผู้ใช้บริการ</th><th>แพทย์</th><th>สถานะ</th><th></th></tr>
       <tr v-for="r in rows" :key="r.id"><td><b>{{ r.queue_label }}</b></td><td>{{ ft(r.start_time) }}</td><td>{{ r.patient_name }}</td><td>{{ r.doctor_name }}</td><td><Badge  :class="r.status">{{ ST[r.status] }}</Badge></td>

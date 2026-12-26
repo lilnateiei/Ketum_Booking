@@ -3,6 +3,7 @@ import Badge from '@/components/ui/Badge.vue';
 import Button from '@/components/ui/Button.vue';
 import Card from '@/components/ui/Card.vue';
 import Input from '@/components/ui/Input.vue';
+import AppIcon from '@/components/ui/AppIcon.vue';
 import { ref, reactive, onMounted } from 'vue';
 import { api, err } from '../../api';
 import { WK, fd } from '../../labels';
@@ -20,17 +21,17 @@ onMounted(async () => { Object.assign(set, (await api.get('/admin/settings')).da
 </script>
 <template>
   <p class="mu" v-if="msg" role="status">{{ msg }}</p>
-  <Card><h2>ค่าเริ่มต้นของระบบจองคิว</h2><div class="row"><div><label>จำนวนคิวสูงสุดต่อวัน (ต่อแผนก)</label><Input type="number" v-model="set.default_max_queue" /></div>
+  <Card><h2 class="icon-heading"><AppIcon name="settings" :size="18" />ค่าเริ่มต้นของระบบจองคิว</h2><div class="row"><div><label>จำนวนคิวสูงสุดต่อวัน (ต่อแผนก)</label><Input type="number" v-model="set.default_max_queue" /></div>
     <div><label>สัดส่วน “ใกล้เต็ม” (0.25 = เหลือ ≤ 25%)</label><Input type="number" step="0.05" v-model="set.near_full_ratio" /></div><div><label>เลื่อน/ยกเลิกล่วงหน้า (ชม.)</label><Input type="number" v-model="set.cancel_before_hours" /></div></div>
-    <Button variant="default"  style="margin-top:8px" @click="saveSet">บันทึก</Button></Card>
-  <Card><h2>แผนก</h2><div class="row" v-for="d in depts" :key="d.id" style="margin-bottom:6px"><Input class="grow" v-model="d.name_th" /><Input type="number" v-model="d.avg_service_minutes" style="width:90px" /><span class="mu">นาที/คิว (ใช้คำนวณเวลารอ)</span><Button size="sm"  @click="saveDept(d)">บันทึก</Button></div></Card>
-  <Card><h2>จำนวนคิวสูงสุดรายวัน (กำหนดเฉพาะวัน)</h2><div class="row"><Input type="date" v-model="nl.limit_date" style="width:auto" /><select style="width:auto" v-model="nl.department_id"><option v-for="d in depts" :key="d.id" :value="d.id">{{ d.name_th }}</option></select>
+    <Button variant="default" style="margin-top:8px" @click="saveSet"><AppIcon name="check" :size="15" />บันทึก</Button></Card>
+  <Card><h2 class="icon-heading"><AppIcon name="hospital" :size="18" />แผนก</h2><div class="row" v-for="d in depts" :key="d.id" style="margin-bottom:6px"><Input class="grow" v-model="d.name_th" /><Input type="number" v-model="d.avg_service_minutes" style="width:90px" /><span class="mu">นาที/คิว (ใช้คำนวณเวลารอ)</span><Button size="sm" @click="saveDept(d)"><AppIcon name="check" :size="14" />บันทึก</Button></div></Card>
+  <Card><h2 class="icon-heading"><AppIcon name="calendarPlus" :size="18" />จำนวนคิวสูงสุดรายวัน (กำหนดเฉพาะวัน)</h2><div class="row"><Input type="date" v-model="nl.limit_date" style="width:auto" /><select style="width:auto" v-model="nl.department_id"><option v-for="d in depts" :key="d.id" :value="d.id">{{ d.name_th }}</option></select>
     <Input type="number" v-model="nl.max_queue" style="width:90px" /><Button :disabled="!nl.limit_date" @click="addLimit">บันทึก</Button></div>
     <div class="row" style="margin-top:8px"><Badge  v-for="l in limits" :key="l.id">{{ fd(l.limit_date) }} · {{ l.department_name }} · {{ l.max_queue }} คิว <a href="#" @click.prevent="api.delete(`/admin/daily-limits/${l.id}`).then(load)" aria-label="ลบ">✕</a></Badge></div></Card>
-  <Card><h2>วันหยุด / วันปิดให้บริการ</h2><div class="row"><Input type="date" v-model="nc.closed_date" style="width:auto" /><select style="width:auto" v-model="nc.department_id"><option value="">ทั้งโรงพยาบาล</option><option v-for="d in depts" :key="d.id" :value="d.id">{{ d.name_th }}</option></select>
+  <Card><h2 class="icon-heading"><AppIcon name="calendarPlus" :size="18" />วันหยุด / วันปิดให้บริการ</h2><div class="row"><Input type="date" v-model="nc.closed_date" style="width:auto" /><select style="width:auto" v-model="nc.department_id"><option value="">ทั้งโรงพยาบาล</option><option v-for="d in depts" :key="d.id" :value="d.id">{{ d.name_th }}</option></select>
     <Input class="grow" v-model="nc.reason" placeholder="เหตุผล" /><Button :disabled="!nc.closed_date" @click="addClosed">เพิ่ม</Button></div>
     <div class="row" style="margin-top:8px"><Badge  v-for="c in closed" :key="c.id">{{ fd(c.closed_date) }} · {{ c.department_name || 'ทั้งโรงพยาบาล' }} {{ c.reason }} <a href="#" @click.prevent="api.delete(`/admin/closed-days/${c.id}`).then(load)" aria-label="ลบ">✕</a></Badge></div></Card>
-  <Card><h2>เวลาเปิด-ปิดให้บริการแชท</h2><div class="row" v-for="h in hours" :key="h.weekday" style="margin-bottom:6px"><span style="width:90px">{{ WK[h.weekday] }}</span>
+  <Card><h2 class="icon-heading"><AppIcon name="message" :size="18" />เวลาเปิด-ปิดให้บริการแชท</h2><div class="row" v-for="h in hours" :key="h.weekday" style="margin-bottom:6px"><span style="width:90px">{{ WK[h.weekday] }}</span>
     <input type="time" :value="h.open_time.slice(0,5)" @input="h.open_time=$event.target.value" style="width:auto"><input type="time" :value="h.close_time.slice(0,5)" @input="h.close_time=$event.target.value" style="width:auto">
     <label style="margin:0"><input type="checkbox" v-model="h.is_open" :true-value="1" :false-value="0"> เปิด</label></div><Button variant="default"  @click="saveHours">บันทึกเวลาแชท</Button></Card>
 </template>
