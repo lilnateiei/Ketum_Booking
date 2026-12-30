@@ -6,7 +6,10 @@ const mailer = process.env.SMTP_HOST ? nodemailer.createTransport({
   auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined
 }) : null;
 export async function sendMail(to, subject, text) {
-  if (!mailer) { console.log(`[MAIL → ${to}] ${subject}\n${text}`); return; }
+  if (!mailer) {
+    if (process.env.NODE_ENV === 'production') throw new Error('SMTP must be configured in production');
+    console.log(`[MAIL → ${to}] ${subject}\n${text}`); return;
+  }
   await mailer.sendMail({ from: process.env.MAIL_FROM, to, subject, text });
 }
 async function sendLine(to, text) {

@@ -1,0 +1,8 @@
+{
+  "name": "ketum-booking-hospital-theme",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "npm --prefix backend test && npm --prefix frontend test"
+  }
+}

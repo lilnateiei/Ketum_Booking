@@ -159,7 +159,7 @@ export async function dayInfo(date, departmentId) {
 }
 
 // ดึงช่วงเวลาที่สามารถจองได้ของแพทย์
-export async function slotsFor(date, doctorId) {
+export async function slotsFor(date, doctorId, { allowPast = false } = {}) {
 
   // 1. ตรวจสอบว่าแพทย์มีอยู่และยังเปิดใช้งาน
   const doctor = await one(
@@ -251,10 +251,72 @@ export async function slotsFor(date, doctorId) {
       availableSlots.push({
         start: startTime,
         end: endTime,
-        available: !isBooked && !isPast
+        available: !isBooked && (allowPast || !isPast)
       });
     }
   }
 
   return availableSlots;
+}
+
+// ช่วงเวลาระดับแผนก: รวมตารางแพทย์ที่เข้าเวร แล้วหักคิวที่จองไว้ทั้งหมด
+async function departmentSchedules(date, departmentId, run = q) {
+  return run(
+    `SELECT s.doctor_id,s.start_time,s.end_time,s.slot_minutes
+     FROM doctor_schedules s
+     JOIN doctors d ON d.id=s.doctor_id
+     WHERE d.department_id=? AND d.is_active=1 AND s.is_active=1 AND s.weekday=?
+       AND NOT EXISTS (SELECT 1 FROM doctor_leaves l WHERE l.doctor_id=s.doctor_id AND l.leave_date=?)`,
+    [departmentId, dayjs(date).day(), date]
+  );
+}
+
+const isSlotStart = (schedule, start) => {
+  const offset = timeToMinutes(start) - timeToMinutes(schedule.start_time);
+  return offset >= 0 && offset % schedule.slot_minutes === 0
+    && timeToMinutes(start) + schedule.slot_minutes <= timeToMinutes(schedule.end_time);
+};
+
+// ตรวจสอบสิทธิ์การรับคิว ณ เวลาใดเวลาหนึ่ง ขณะจองจะเรียกผ่าน transaction connection
+export async function departmentSlotStatus(date, departmentId, start, run = q) {
+  if (await isClosed(date, departmentId)) return { capacity: 0, booked: 0, available: false };
+  const schedules = await departmentSchedules(date, departmentId, run);
+  const capacity = schedules.filter(s => isSlotStart(s, start)).length;
+  const bookings = await run(
+    `SELECT COUNT(*) AS c FROM appointments
+     WHERE department_id=? AND appointment_date=? AND start_time=? AND status NOT IN ${INACTIVE_STATUS_SQL}`,
+    [departmentId, date, start + ':00']
+  );
+  const booked = Number(bookings[0]?.c || 0);
+  return { capacity, booked, available: capacity > booked };
+}
+
+// รายการเวลาที่แผนกเปิดรับ โดยไม่บังคับให้ผู้ป่วยเลือกแพทย์
+export async function slotsForDepartment(date, departmentId) {
+  if (await isClosed(date, departmentId)) return [];
+  const schedules = await departmentSchedules(date, departmentId);
+  const map = new Map();
+  for (const schedule of schedules) {
+    const startMinutes = timeToMinutes(schedule.start_time);
+    const endMinutes = timeToMinutes(schedule.end_time);
+    for (let m = startMinutes; m + schedule.slot_minutes <= endMinutes; m += schedule.slot_minutes) {
+      const start = minutesToTime(m), end = minutesToTime(m + schedule.slot_minutes);
+      const current = map.get(start) || { start, end, capacity: 0 };
+      current.capacity++;
+      if (end > current.end) current.end = end;
+      map.set(start, current);
+    }
+  }
+  const bookedRows = await q(
+    `SELECT start_time,COUNT(*) AS c FROM appointments
+     WHERE department_id=? AND appointment_date=? AND status NOT IN ${INACTIVE_STATUS_SQL}
+     GROUP BY start_time`,
+    [departmentId, date]
+  );
+  const booked = new Map(bookedRows.map(x => [x.start_time.slice(0, 5), Number(x.c)]));
+  const now = dayjs();
+  return [...map.values()].sort((a, b) => a.start.localeCompare(b.start)).map(s => {
+    const count = booked.get(s.start) || 0;
+    return { ...s, booked: count, left: Math.max(0, s.capacity - count), available: s.capacity > count && !dayjs(`${date} ${s.start}`).isBefore(now) };
+  });
 }

@@ -29,7 +29,7 @@ onUnmounted(() => { getSocket()?.off('queue:update', load); getSocket()?.off('no
     <article class="queue-card" v-for="a in upcoming" :key="a.id">
       <div class="queue-card-main">
         <div class="queue-number-box"><small>รหัสคิว</small><b>{{ a.queue_label }}</b></div>
-        <div class="queue-clinic"><div class="queue-clinic-title"><b>{{ a.department_name }}</b><Badge :class="a.status">{{ ST[a.status] }}</Badge></div><p>{{ a.doctor_name }}</p></div>
+        <div class="queue-clinic"><div class="queue-clinic-title"><b>{{ a.department_name }}</b><Badge :class="a.doctor_id ? a.status : 'pending-doctor'">{{ a.doctor_id ? ST[a.status] : 'รอแพทย์รับคิว' }}</Badge></div><p>{{ a.doctor_name || 'กำลังรอแพทย์รับคิว' }}</p></div>
         <div class="queue-date"><b>{{ fd(a.appointment_date) }}</b><span>{{ ft(a.start_time) }} น.</span></div>
       </div>
       <div class="queue-live" v-if="a.appointment_date === today() && track[a.id]">
@@ -41,6 +41,6 @@ onUnmounted(() => { getSocket()?.off('queue:update', load); getSocket()?.off('no
   </section>
   <section class="queue-section" v-if="history.length">
     <div class="section-title-row"><h2>ประวัติย้อนหลัง</h2><span class="mu">{{ history.length }} รายการ</span></div>
-    <article class="queue-history-row" v-for="a in history" :key="a.id"><div class="queue-history-label">{{ a.queue_label }}</div><div class="queue-history-copy"><b>{{ a.department_name }}</b><span>{{ fd(a.appointment_date) }} · {{ ft(a.start_time) }} น. · {{ a.doctor_name }}</span></div><Badge :class="a.status">{{ ST[a.status] }}</Badge></article>
+    <article class="queue-history-row" v-for="a in history" :key="a.id"><div class="queue-history-label">{{ a.queue_label }}</div><div class="queue-history-copy"><b>{{ a.department_name }}</b><span>{{ fd(a.appointment_date) }} · {{ ft(a.start_time) }} น. · {{ a.doctor_name || '—' }}</span></div><Badge :class="a.status">{{ ST[a.status] }}</Badge></article>
   </section>
 </template>

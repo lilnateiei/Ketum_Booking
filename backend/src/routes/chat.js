@@ -1,11 +1,12 @@
 import { Router } from 'express';
 import dayjs from 'dayjs';
-import { z } from 'zod';
 import { q, one } from '../db.js';
 import { h, bad } from '../util.js';
 import { auth, allow, hasPerm } from '../auth.js';
 import { notify } from '../notify.js';
 import { getIO, isOnline } from '../realtime.js';
+import { chatDoctorSchema, chatMessageSchema } from '../validation.js';
+import { mayAccessConversation, mayListConversations } from '../access-policy.js';
 
 const r = Router();
 r.use(auth);
@@ -28,11 +29,7 @@ async function chatHours() {
 async function access(req, id) {
   const conv = await one('SELECT c.*,d.user_id doctor_user_id,d.display_name doctor_name FROM chat_conversations c LEFT JOIN doctors d ON d.id=c.current_doctor_id WHERE c.id=?', [id]);
   if (!conv) bad('ไม่พบห้องแชท', 404);
-  const { role, id: userId, doctor_id } = req.user;
-  const allowed = role === 'admin'
-    || (role === 'staff' && await hasPerm(req.user, 'chat.manage'))
-    || (role === 'patient' && conv.patient_id === userId)
-    || (role === 'doctor' && conv.current_doctor_id === doctor_id);
+  const allowed = await mayAccessConversation(req.user, conv, hasPerm);
   if (!allowed) bad('ไม่มีสิทธิ์เข้าห้องแชทนี้', 403);
   return conv;
 }
@@ -72,6 +69,7 @@ r.get('/me', allow('patient'), h(async (req, res) => {
 }));
 
 r.get('/conversations', allow('doctor', 'staff', 'admin'), h(async (req, res) => {
+  if (!(await mayListConversations(req.user, hasPerm))) bad('ไม่มีสิทธิ์เข้าถึงห้องแชต', 403);
   const seeAll = req.user.role !== 'doctor';
   res.json(await q(`SELECT c.id,c.patient_id,u.full_name patient_name,c.current_doctor_id,d.display_name doctor_name,c.last_message_at,
     (SELECT body FROM chat_messages WHERE conversation_id=c.id ORDER BY id DESC LIMIT 1) last_body,
@@ -88,7 +86,7 @@ r.get('/conversations/:id', h(async (req, res) => {
 // ---------- ข้อความ ----------
 r.post('/conversations/:id/messages', h(async (req, res) => {
   const conv = await access(req, +req.params.id);
-  const { body } = z.object({ body: z.string().trim().min(1).max(2000) }).parse(req.body);
+  const { body } = chatMessageSchema.parse(req.body);
 
   if (!['admin', 'staff'].includes(req.user.role)) {
     const hours = await chatHours();
@@ -121,7 +119,7 @@ r.post('/conversations/:id/read', h(async (req, res) => {
 // ---------- เปลี่ยนแพทย์ผู้ดูแลการสนทนา ----------
 r.patch('/conversations/:id/doctor', allow('doctor', 'staff', 'admin'), h(async (req, res) => {
   const conv = await access(req, +req.params.id);
-  const { doctor_id } = z.object({ doctor_id: z.number().int() }).parse(req.body);
+  const { doctor_id } = chatDoctorSchema.parse(req.body);
   const doctor = await one('SELECT id,user_id,display_name FROM doctors WHERE id=? AND is_active=1', [doctor_id]);
   if (!doctor) bad('ไม่พบแพทย์', 404);
   if (doctor.id === conv.current_doctor_id) return res.json({ ok: true });

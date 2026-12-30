@@ -8,7 +8,14 @@ import { q, one, pool } from './db.js';
 // 1. ตั้งค่าข้อมูลเริ่มต้น
 // ==========================================
 
+<<<<<<< HEAD
 const seedPassword = process.env.SEED_PASSWORD;
+=======
+if (process.env.NODE_ENV === 'production' && !process.env.SEED_PASSWORD) {
+  throw new Error('SEED_PASSWORD must be set explicitly in production');
+}
+const seedPassword = process.env.SEED_PASSWORD || 'Ketum@1234';
+>>>>>>> 17e5f1f (replace appointment)
 
 const hashedPassword = bcrypt.hashSync(seedPassword, 10);
 

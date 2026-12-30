@@ -18,6 +18,6 @@ onMounted(async () => { depts.value = (await api.get('/departments')).data; load
       <select style="width:auto" v-model="f.status"><option value="">ทุกสถานะ</option><option v-for="(v,k) in ST" :key="k" :value="k">{{ v }}</option></select><Button variant="default" @click="load"><AppIcon name="search" :size="15" />ค้นหา</Button></div>
     <p class="err" v-if="msg">{{ msg }}</p>
     <div class="tbl" style="margin-top:10px"><table><tr><th>คิว</th><th>วันที่</th><th>เวลา</th><th>ผู้ใช้บริการ</th><th>แพทย์</th><th>สถานะ</th></tr>
-      <tr v-for="r in rows" :key="r.id"><td>{{ r.queue_label }}</td><td>{{ fd(r.appointment_date) }}</td><td>{{ ft(r.start_time) }}</td><td>{{ r.patient_name }}</td><td>{{ r.doctor_name }}</td>
+      <tr v-for="r in rows" :key="r.id"><td>{{ r.queue_label }}</td><td>{{ fd(r.appointment_date) }}</td><td>{{ ft(r.start_time) }}</td><td>{{ r.patient_name }}</td><td>{{ r.doctor_name || 'รอแพทย์รับคิว' }}</td>
         <td><select :value="r.status" @change="setStatus(r,$event.target.value)" :disabled="r.status==='rescheduled'"><option v-for="(v,k) in ST" :key="k" :value="k" :disabled="k==='rescheduled'">{{ v }}</option></select></td></tr></table></div></Card>
 </template>

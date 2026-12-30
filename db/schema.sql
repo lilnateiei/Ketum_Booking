@@ -32,6 +32,7 @@ CREATE TABLE users (
   email_verified_at DATETIME NULL,
   phone_verified_at DATETIME NULL,
   status ENUM('active','suspended','deleted') NOT NULL DEFAULT 'active',
+  token_version INT UNSIGNED NOT NULL DEFAULT 0,
   last_login_at DATETIME NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -136,7 +137,7 @@ CREATE TABLE settings (                         -- ค่าระบบ เช�
 CREATE TABLE appointments (
   id BIGINT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
   patient_id BIGINT UNSIGNED NOT NULL,
-  doctor_id INT UNSIGNED NOT NULL,
+  doctor_id INT UNSIGNED NULL,                  -- NULL จนกว่าแพทย์ในแผนกจะรับคิว
   department_id TINYINT UNSIGNED NOT NULL,
   service_id INT UNSIGNED NULL,
   appointment_date DATE NOT NULL,

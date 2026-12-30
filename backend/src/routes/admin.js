@@ -4,20 +4,23 @@ import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
 import crypto from 'crypto';
+import { promisify } from 'util';
 import ExcelJS from 'exceljs';
 import PDFDocument from 'pdfkit';
 import dayjs from 'dayjs';
-import { z } from 'zod';
+import rateLimit from 'express-rate-limit';
 import { q, one, tx } from '../db.js';
-import { h, bad, qLabel } from '../util.js';
+import { h, bad, qLabel, HttpError } from '../util.js';
 import { auth, allow, can, clearPermCache } from '../auth.js';
 import { APPOINTMENT_STATUS_TH } from '../constants.js';
+import { adminUserCreateSchema, adminUserUpdateSchema, permissionIdsSchema, departmentSchema, doctorSchema, doctorSchedulesSchema, articleSchema } from '../validation.js';
+import { disconnectRole, disconnectUser } from '../realtime.js';
+import { validateMedia } from '../upload-validation.js';
 
 // ทุกเส้นทางในไฟล์นี้ต้องเป็นเจ้าหน้าที่หรือผู้ดูแลระบบ; บางเส้นทางจำกัดเฉพาะผู้ดูแลระบบ (adminOnly)
 const r = Router();
 r.use(auth, allow('admin', 'staff'));
 const adminOnly = allow('admin');
-const ROLE_CODES = ['patient', 'doctor', 'staff', 'admin'];
 
 // ============ สถิติและรายงาน ============
 
@@ -70,8 +73,8 @@ r.get('/reports/summary', can('report.view'), h(async (req, res) => res.json(awa
 // รายการจองรายละเอียดสำหรับส่งออก
 async function detailRows(range) {
   const { where, params } = rangeFilter(range, 'a.');
-  return q(`SELECT a.appointment_date,a.start_time,a.queue_prefix,a.queue_no,a.status,u.full_name patient,d.display_name doctor,dp.name_th dept
-    FROM appointments a JOIN users u ON u.id=a.patient_id JOIN doctors d ON d.id=a.doctor_id JOIN departments dp ON dp.id=a.department_id
+  return q(`SELECT a.appointment_date,a.start_time,a.queue_prefix,a.queue_no,a.status,u.full_name patient,COALESCE(d.display_name,'รอแพทย์รับคิว') doctor,dp.name_th dept
+    FROM appointments a JOIN users u ON u.id=a.patient_id LEFT JOIN doctors d ON d.id=a.doctor_id JOIN departments dp ON dp.id=a.department_id
     WHERE ${where} ORDER BY a.appointment_date,a.start_time`, params);
 }
 
@@ -135,8 +138,8 @@ r.get('/appointments', can('appointment.manage'), h(async (req, res) => {
   if (status) { where += ' AND a.status=?'; params.push(status); }
   if (keyword) { where += ' AND (u.full_name LIKE ? OR u.email LIKE ?)'; params.push(`%${keyword}%`, `%${keyword}%`); }
 
-  const rows = await q(`SELECT a.id,a.appointment_date,a.start_time,a.queue_prefix,a.queue_no,a.status,u.full_name patient_name,d.display_name doctor_name,dp.name_th department_name
-    FROM appointments a JOIN users u ON u.id=a.patient_id JOIN doctors d ON d.id=a.doctor_id JOIN departments dp ON dp.id=a.department_id
+  const rows = await q(`SELECT a.id,a.doctor_id,a.appointment_date,a.start_time,a.queue_prefix,a.queue_no,a.status,u.full_name patient_name,COALESCE(d.display_name,'รอแพทย์รับคิว') doctor_name,dp.name_th department_name
+    FROM appointments a JOIN users u ON u.id=a.patient_id LEFT JOIN doctors d ON d.id=a.doctor_id JOIN departments dp ON dp.id=a.department_id
     WHERE ${where} ORDER BY a.appointment_date DESC,a.start_time DESC LIMIT 300`, params);
   res.json(rows.map(x => ({ ...x, queue_label: qLabel(x) })));
 }));
@@ -153,10 +156,7 @@ r.get('/users', adminOnly, h(async (req, res) => {
 }));
 
 r.post('/users', adminOnly, h(async (req, res) => {
-  const b = z.object({
-    email: z.string().email().toLowerCase(), password: z.string().min(8), full_name: z.string().min(2), role: z.enum(ROLE_CODES),
-    department_id: z.number().int().optional(), display_name: z.string().optional(), specialty: z.string().optional()
-  }).parse(req.body);
+  const b = adminUserCreateSchema.parse(req.body);
   if (b.role === 'doctor' && !b.department_id) bad('กรุณาเลือกแผนกของแพทย์');
 
   const id = await tx(async c => {
@@ -171,10 +171,7 @@ r.post('/users', adminOnly, h(async (req, res) => {
 }));
 
 r.put('/users/:id', adminOnly, h(async (req, res) => {
-  const b = z.object({
-    role: z.enum(ROLE_CODES).optional(), status: z.enum(['active', 'suspended', 'deleted']).optional(),
-    full_name: z.string().optional(), password: z.string().min(8).optional()
-  }).parse(req.body);
+  const b = adminUserUpdateSchema.parse(req.body);
   const userId = +req.params.id;
   if (userId === req.user.id && (b.role || b.status)) bad('ไม่สามารถเปลี่ยนสิทธิ์หรือสถานะของตัวเองได้');
 
@@ -182,6 +179,11 @@ r.put('/users/:id', adminOnly, h(async (req, res) => {
   if (b.status) await q('UPDATE users SET status=? WHERE id=?', [b.status, userId]);
   if (b.full_name) await q('UPDATE users SET full_name=? WHERE id=?', [b.full_name, userId]);
   if (b.password) await q('UPDATE users SET password_hash=? WHERE id=?', [bcrypt.hashSync(b.password, 10), userId]);
+  if (b.role || b.status || b.password) {
+    await q('UPDATE users SET token_version=token_version+1 WHERE id=?', [userId]);
+    await q('UPDATE refresh_tokens SET revoked_at=NOW() WHERE user_id=? AND revoked_at IS NULL', [userId]);
+    disconnectUser(userId);
+  }
   res.json({ ok: true });
 }));
 
@@ -196,20 +198,21 @@ r.get('/roles', adminOnly, h(async (req, res) => {
 }));
 
 r.put('/roles/:id/permissions', adminOnly, h(async (req, res) => {
-  const ids = z.object({ permission_ids: z.array(z.number().int()) }).parse(req.body).permission_ids;
+  const ids = permissionIdsSchema.parse(req.body).permission_ids;
   const roleId = +req.params.id;
   await tx(async c => {
     await c.query('DELETE FROM role_permissions WHERE role_id=?', [roleId]);
     for (const id of ids) await c.query('INSERT INTO role_permissions (role_id,permission_id) VALUES (?,?)', [roleId, id]);
   });
   clearPermCache();
+  disconnectRole('staff'); disconnectRole('doctor');
   res.json({ ok: true });
 }));
 
 // ============ แผนก แพทย์ ตารางเวลา ============
 
 r.put('/departments/:id', adminOnly, h(async (req, res) => {
-  const b = z.object({ name_th: z.string().min(2), avg_service_minutes: z.number().int().min(1).max(240) }).parse(req.body);
+  const b = departmentSchema.parse(req.body);
   await q('UPDATE departments SET name_th=?,avg_service_minutes=? WHERE id=?', [b.name_th, b.avg_service_minutes, +req.params.id]);
   res.json({ ok: true });
 }));
@@ -218,10 +221,7 @@ r.get('/doctors', adminOnly, h(async (req, res) => res.json(await q(`SELECT d.id
   FROM doctors d JOIN departments dp ON dp.id=d.department_id JOIN users u ON u.id=d.user_id ORDER BY d.id`))));
 
 r.put('/doctors/:id', adminOnly, h(async (req, res) => {
-  const b = z.object({
-    display_name: z.string().min(2), specialty: z.string().nullish(), license_no: z.string().nullish(),
-    department_id: z.number().int(), is_active: z.boolean()
-  }).parse(req.body);
+  const b = doctorSchema.parse(req.body);
   await q('UPDATE doctors SET display_name=?,specialty=?,license_no=?,department_id=?,is_active=? WHERE id=?',
     [b.display_name, b.specialty || null, b.license_no || null, b.department_id, b.is_active ? 1 : 0, +req.params.id]);
   res.json({ ok: true });
@@ -234,10 +234,7 @@ r.get('/doctors/:id/schedules', adminOnly, h(async (req, res) => res.json({
 
 // แทนที่ตารางเวลาทั้งหมดของแพทย์ในทรานแซกชันเดียว
 r.put('/doctors/:id/schedules', adminOnly, h(async (req, res) => {
-  const rows = z.array(z.object({
-    weekday: z.number().int().min(0).max(6), start_time: z.string(), end_time: z.string(),
-    slot_minutes: z.number().int().min(5).max(480), max_queue: z.number().int().nullish()
-  })).parse(req.body.schedules);
+  const rows = doctorSchedulesSchema.parse(req.body.schedules);
   const doctorId = +req.params.id;
   await tx(async c => {
     await c.query('DELETE FROM doctor_schedules WHERE doctor_id=?', [doctorId]);
@@ -318,15 +315,23 @@ const ALLOWED_UPLOAD = /^(image\/(jpeg|png|gif|webp)|video\/(mp4|webm))$/;
 const upload = multer({
   storage: multer.diskStorage({
     destination: 'uploads',
-    filename: (req, file, cb) => cb(null, Date.now() + '-' + crypto.randomBytes(4).toString('hex') + path.extname(file.originalname).toLowerCase())
+    filename: (req, file, cb) => cb(null, crypto.randomBytes(16).toString('hex') + '.upload')
   }),
-  limits: { fileSize: 100 * 1024 * 1024 },
-  fileFilter: (req, file, cb) => ALLOWED_UPLOAD.test(file.mimetype) ? cb(null, true) : cb(new Error('รองรับเฉพาะ JPG, PNG, GIF, WEBP, MP4, WEBM'))
+  limits: { fileSize: 25 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => ALLOWED_UPLOAD.test(file.mimetype) ? cb(null, true) : cb(new HttpError(415, 'รองรับเฉพาะ JPG, PNG, GIF, WEBP, MP4, WEBM'))
 });
+const uploadLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false, keyGenerator: req => `user:${req.user.id}` });
+const renameFile = promisify(fs.rename);
+const removeFile = file => fs.promises.unlink(file).catch(() => {});
 
-r.post('/upload', can('article.manage'), upload.single('file'), h(async (req, res) => {
+r.post('/upload', can('article.manage'), uploadLimiter, upload.single('file'), h(async (req, res) => {
   if (!req.file) bad('ไม่พบไฟล์');
-  res.json({ url: '/uploads/' + req.file.filename, type: req.file.mimetype.startsWith('video') ? 'video' : 'image' });
+  const detected = validateMedia(await fs.promises.readFile(req.file.path), req.file.mimetype);
+  if (!detected) { await removeFile(req.file.path); bad('ชนิดไฟล์ไม่ตรงกับเนื้อหาไฟล์', 400); }
+  const filename = crypto.randomBytes(16).toString('hex') + detected.ext;
+  const destination = path.join(path.dirname(req.file.path), filename);
+  await renameFile(req.file.path, destination);
+  res.json({ url: '/uploads/' + filename, type: detected.mime.startsWith('video/') ? 'video' : 'image' });
 }));
 
 r.post('/article-categories', can('article.manage'), h(async (req, res) => {
@@ -350,13 +355,6 @@ r.get('/articles/:id', can('article.manage'), h(async (req, res) => {
   article.media = await q('SELECT media_type,url,caption FROM article_media WHERE article_id=? ORDER BY sort_order,id', [article.id]);
   res.json(article);
 }));
-
-const articleSchema = z.object({
-  title: z.string().trim().min(2, 'กรุณากรอกหัวข้อ'), kind: z.enum(['article', 'news', 'announcement']), category_id: z.number().int(),
-  excerpt: z.string().max(500).nullish(), content: z.string().min(1, 'กรุณากรอกเนื้อหา'), cover_url: z.string().nullish(),
-  status: z.enum(['draft', 'published', 'archived']),
-  media: z.array(z.object({ media_type: z.enum(['image', 'video']), url: z.string(), caption: z.string().nullish() })).default([])
-});
 
 // แทนที่รายการสื่อของบทความทั้งหมด
 async function saveMedia(c, articleId, media) {

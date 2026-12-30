@@ -237,6 +237,7 @@ body { margin: 0; }
 .near_full, .checked_in { color: var(--warning); }
 .full, .closed, .cancelled, .no_show, .offline { color: var(--destructive); }
 .rescheduled { color: var(--muted-foreground); }
+.pending-doctor { color: var(--warning); }
 button.day { display: block; width: 100%; min-height: 72px; padding: 11px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--foreground); text-align: left; line-height: 1.5; transition: border-color .15s, background .15s, box-shadow .15s; }
 button.day:hover:enabled { border-color: var(--ring); background: var(--accent); }
 button.day b { display: block; }
