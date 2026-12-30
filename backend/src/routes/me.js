@@ -42,6 +42,6 @@ r.get('/notifications', h(async (req, res) => {
   res.json({ unread: rows.filter(n => !n.is_read).length, items: rows });
 }));
 r.post('/notifications/read', h(async (req, res) => {
-  await q('UPDATE notifications SET is_read=1,read_at=NOW() WHERE user_id=? AND is_read=0', [req.user.id]); res.json({ ok: true });
+  await q('UPDATE notifications SET is_read=1 WHERE user_id=? AND is_read=0', [req.user.id]); res.json({ ok: true });
 }));
 export default r;

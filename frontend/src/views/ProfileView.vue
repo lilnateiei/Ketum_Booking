@@ -31,6 +31,6 @@ async function changePw() { msg.value = ''; try { await api.put('/me/password', 
       <p class="err" v-if="msg">{{ msg }}</p><div class="row" style="margin-top:14px"><Button :disabled="!pw.old_password||pw.new_password.length<8" @click="changePw">เปลี่ยนรหัสผ่าน</Button></div>
     </Card>
   </div>
-  <Card><h2>ประวัติการจองคิว</h2><div class="tbl"><table><tr><th>คิว</th><th>วันที่</th><th>เวลา</th><th>แพทย์</th><th>สถานะ</th></tr>
-    <tr v-for="b in hist" :key="b.id"><td>{{ b.queue_label }}</td><td>{{ fd(b.appointment_date) }}</td><td>{{ ft(b.start_time) }}</td><td>{{ b.doctor_name || (!b.doctor_id && ['confirmed','checked_in'].includes(b.status) ? 'รอแพทย์รับคิว' : '—') }}</td><td><Badge :class="!b.doctor_id && ['confirmed','checked_in'].includes(b.status) ? 'pending-doctor' : b.status">{{ !b.doctor_id && ['confirmed','checked_in'].includes(b.status) ? 'รอแพทย์รับคิว' : ST[b.status] }}</Badge></td></tr></table></div></Card>
+  <Card><h2>ประวัติการจองคิว</h2><div class="tbl"><table><thead><tr><th>คิว</th><th>วันที่</th><th>เวลา</th><th>แพทย์</th><th>สถานะ</th></tr></thead><tbody>
+    <tr v-for="b in hist" :key="b.id"><td>{{ b.queue_label }}</td><td>{{ fd(b.appointment_date) }}</td><td>{{ ft(b.start_time) }}</td><td>{{ b.doctor_name || (!b.doctor_id && ['confirmed','checked_in'].includes(b.status) ? 'รอแพทย์รับคิว' : '—') }}</td><td><Badge :class="!b.doctor_id && ['confirmed','checked_in'].includes(b.status) ? 'pending-doctor' : b.status">{{ !b.doctor_id && ['confirmed','checked_in'].includes(b.status) ? 'รอแพทย์รับคิว' : ST[b.status] }}</Badge></td></tr></tbody></table></div></Card>
 </template>
